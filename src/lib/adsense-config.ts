@@ -18,7 +18,7 @@ type PlacementConfig = {
 const value = (input: string | undefined) => input?.trim() ?? "";
 
 export const adsensePublisherId =
-    value(process.env.NEXT_PUBLIC_ADSENSE_PUBLISHER_ID);
+    value(process.env.NEXT_PUBLIC_ADSENSE_PUBLISHER_ID) || "ca-pub-1893241025861860";
 export const adsenseEnabled = process.env.NEXT_PUBLIC_ADSENSE_ENABLED === "true";
 export const adsenseAutoAdsEnabled = process.env.NEXT_PUBLIC_ADSENSE_AUTO_ADS === "true";
 

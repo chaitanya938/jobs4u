@@ -59,9 +59,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {shouldLoadAdsense ? (
           <>
             <meta name="google-adsense-account" content={adsensePublisherId} />
-            <Script
+            <script
+              async
               src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsensePublisherId}`}
-              strategy="afterInteractive"
               crossOrigin="anonymous"
             />
           </>
