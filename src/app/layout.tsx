@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Space_Grotesk } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
+import { adsensePublisherId, shouldLoadAdsense } from "@/lib/adsense-config";
 import { GoogleAnalytics } from "@/components/google-analytics";
 import { SiteFooter, SiteHeader } from "@/components/site-shell";
 
@@ -55,12 +56,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${bodyFont.variable} ${headingFont.variable} ${monoFont.variable} h-full antialiased`}
     >
       <head>
-        <meta name="google-adsense-account" content="ca-pub-6248913370479500" />
-        <Script
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6248913370479500"
-          strategy="afterInteractive"
-          crossOrigin="anonymous"
-        />
+        {shouldLoadAdsense ? (
+          <>
+            <meta name="google-adsense-account" content={adsensePublisherId} />
+            <Script
+              src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsensePublisherId}`}
+              strategy="afterInteractive"
+              crossOrigin="anonymous"
+            />
+          </>
+        ) : null}
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-370G928EW8"
           strategy="afterInteractive"

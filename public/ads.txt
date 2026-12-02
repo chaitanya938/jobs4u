@@ -1,1 +1,1 @@
-google.com, pub-6248913370479500, DIRECT, f08c47fec0942fa0
+# No AdSense publisher is configured.
