@@ -10,7 +10,7 @@ import { ViewTracker } from "@/components/view-tracker";
 import { isAdPlacementConfigured } from "@/lib/adsense-config";
 import { createPageMetadata } from "@/lib/seo";
 import { formatDate, getCompany, hiringProcesses, preparationGuides, type Job } from "@/lib/site-data";
-import { fetchJobBySlug, fetchActiveJobs } from "@/lib/jobs-store";
+import { fetchJobBySlug, fetchActiveJobs, isLiveJob } from "@/lib/jobs-store";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
     const { slug } = await params;
@@ -35,7 +35,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
     const { slug } = await params;
     const job = await fetchJobBySlug(slug);
 
-    if (!job) {
+    if (!job || !isLiveJob(job)) {
         notFound();
     }
 

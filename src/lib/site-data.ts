@@ -33,6 +33,7 @@ export type Job = {
     status: JobStatus;
     categories: string[];
     tags: string[];
+    createdAt?: string;
 };
 
 export type ContentItem = {

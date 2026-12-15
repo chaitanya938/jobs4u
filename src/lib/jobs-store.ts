@@ -79,6 +79,7 @@ type JobRow = {
     expires_at: string | null;
     status: "ACTIVE" | "EXPIRED";
     categories: string[] | null;
+    created_at: string | null;
     company:
     | {
         slug: string;
@@ -184,15 +185,65 @@ function mapJobRow(row: JobRow): Job {
         status: row.status,
         categories: row.categories ?? [],
         tags: (row.categories ?? []).map((item) => item.toLowerCase()),
+        createdAt: row.created_at ?? row.posted_at,
     };
+}
+
+// Jobs are removed from the database this many days after they were added.
+export const JOB_LIFETIME_DAYS = Number(process.env.JOB_LIFETIME_DAYS) > 0 ? Number(process.env.JOB_LIFETIME_DAYS) : 7;
+// A job is shown on the site only while it has at least one of these categories.
+export const LISTING_CATEGORIES = ["Fresher", "Experienced", "Remote"];
+// The auto-delete rule started on this date: jobs added before it are treated as added on it,
+// so they are deleted on 22 Dec 2026 instead of immediately.
+const RULE_START = new Date("2026-12-15T00:00:00+05:30");
+const PURGE_INTERVAL_MS = 30 * 60 * 1000;
+let lastPurgeAt = 0;
+
+function jobCutoff(now = Date.now()) {
+    return new Date(now - JOB_LIFETIME_DAYS * 24 * 60 * 60 * 1000);
+}
+
+/** True when the job should be visible on the public site. */
+export function isLiveJob(job: Job) {
+    const added = new Date(job.createdAt ?? job.postedAt);
+    const created = added < RULE_START ? RULE_START : added;
+    return (
+        job.status === "ACTIVE" &&
+        job.categories.some((category) => LISTING_CATEGORIES.includes(category)) &&
+        !(created < jobCutoff())
+    );
+}
+
+/**
+ * Deletes jobs older than JOB_LIFETIME_DAYS, and jobs that were removed from every
+ * listing category in the admin panel. Runs at most once every 30 minutes.
+ */
+async function purgeExpiredJobs() {
+    const now = Date.now();
+    if (now - lastPurgeAt < PURGE_INTERVAL_MS) return;
+    lastPurgeAt = now;
+
+    const supabase = getSupabaseAdmin();
+    const cutoff = jobCutoff(now);
+    if (cutoff > RULE_START) {
+        const old = await supabase.from("jobs").delete().lt("created_at", cutoff.toISOString());
+        if (old.error) console.error("[jobs] purge of old jobs failed:", old.error.message);
+    }
+    const hidden = await supabase.from("jobs").delete().not("categories", "ov", `{${LISTING_CATEGORIES.join(",")}}`);
+    if (hidden.error) console.error("[jobs] purge of hidden jobs failed:", hidden.error.message);
 }
 
 export async function fetchJobs() {
     noStore();
+    try {
+        await purgeExpiredJobs();
+    } catch (error) {
+        console.error("[jobs] purge failed:", error);
+    }
     const supabase = getSupabaseAdmin() as unknown as AdminSupabaseClient;
     const { data, error } = await supabase
         .from("jobs")
-        .select("slug,title,location,experience,salary,job_type,work_mode,description,responsibilities,requirements,skills,eligibility,application_url,source_url,posted_at,expires_at,status,categories,company:companies(slug,name,logo_url,website_url,sector,description)")
+        .select("slug,title,location,experience,salary,job_type,work_mode,description,responsibilities,requirements,skills,eligibility,application_url,source_url,posted_at,expires_at,status,categories,created_at,company:companies(slug,name,logo_url,website_url,sector,description)")
         .order("posted_at", { ascending: false });
 
     if (error) {
@@ -205,7 +256,7 @@ export async function fetchJobs() {
 export async function fetchActiveJobs() {
     const jobs = await fetchJobs();
 
-    return jobs.filter((job) => job.status === "ACTIVE");
+    return jobs.filter(isLiveJob);
 }
 
 export async function fetchJobBySlug(slug: string) {
@@ -213,7 +264,7 @@ export async function fetchJobBySlug(slug: string) {
     const supabase = getSupabaseAdmin() as unknown as AdminSupabaseClient;
     const { data, error } = await supabase
         .from("jobs")
-        .select("slug,title,location,experience,salary,job_type,work_mode,description,responsibilities,requirements,skills,eligibility,application_url,source_url,posted_at,expires_at,status,categories,company:companies(slug,name,logo_url,website_url,sector,description)")
+        .select("slug,title,location,experience,salary,job_type,work_mode,description,responsibilities,requirements,skills,eligibility,application_url,source_url,posted_at,expires_at,status,categories,created_at,company:companies(slug,name,logo_url,website_url,sector,description)")
         .eq("slug", slug)
         .single();
 
@@ -371,7 +422,12 @@ export async function removeJobCategory(slug: string, category: string) {
     const newCategories = job.categories.filter((c) => c !== category);
     const supabase = getSupabaseAdmin() as unknown as AdminSupabaseClient;
 
-    // Update categories
+    // A job removed from every listing category is deleted from the database.
+    if (!newCategories.some((c) => LISTING_CATEGORIES.includes(c))) {
+        await deleteJob(slug);
+        return;
+    }
+
     await supabase.from("jobs").update({ categories: newCategories }).eq("slug", slug);
 }
 
