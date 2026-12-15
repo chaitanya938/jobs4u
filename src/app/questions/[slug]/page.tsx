@@ -7,8 +7,9 @@ import { ViewTracker } from "@/components/view-tracker";
 import { createPageMetadata } from "@/lib/seo";
 import { programmingQuestions } from "@/lib/site-data";
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-    const item = programmingQuestions.find((question) => question.slug === params.slug);
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+    const { slug } = await params;
+    const item = programmingQuestions.find((question) => question.slug === slug);
 
     if (!item) {
         return createPageMetadata({ title: "Question Not Found", description: "The requested question is not available.", path: "/interview" });
@@ -17,12 +18,13 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
     return createPageMetadata({ title: item.title, description: item.question, path: `/questions/${item.slug}` });
 }
 
-export default function QuestionPage({ params }: { params: { slug: string } }) {
-    const item = programmingQuestions.find((question) => question.slug === params.slug);
+export default async function QuestionPage({ params }: { params: Promise<{ slug: string }> }) {
+    const { slug } = await params;
+    const item = programmingQuestions.find((question) => question.slug === slug);
     if (!item) notFound();
 
     return (
-        <ArticlePage crumbs={[{ label: "Home", href: "/" }, { label: "Interview", href: "/interview" }, { label: item.category, href: "/interview" }, { label: item.title }]} eyebrow="Programming Question" title={item.title} summary={item.question} meta={<ViewTracker type="question_view" title={item.title} url={`https://jobs4u.in/questions/${item.slug}`} />}>
+        <ArticlePage crumbs={[{ label: "Home", href: "/" }, { label: "Interview", href: "/interview" }, { label: item.category, href: "/interview" }, { label: item.title }]} eyebrow="Programming Question" title={item.title} summary={item.question} meta={<ViewTracker type="question_view" title={item.title} url={`https://jobs4uu.in/questions/${item.slug}`} />}>
             <AdSlotTop />
             <ArticleSection title="Explanation">
                 <PillCloud items={item.tags} />

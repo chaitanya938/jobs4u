@@ -7,8 +7,9 @@ import { ViewTracker } from "@/components/view-tracker";
 import { createPageMetadata } from "@/lib/seo";
 import { interviewExperiences, preparationGuides, programmingQuestions, getCompany } from "@/lib/site-data";
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-    const item = interviewExperiences.find((experience) => experience.slug === params.slug);
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+    const { slug } = await params;
+    const item = interviewExperiences.find((experience) => experience.slug === slug);
 
     if (!item) {
         return createPageMetadata({ title: "Interview Experience Not Found", description: "The requested interview experience is not available.", path: "/interview" });
@@ -19,14 +20,15 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
     return createPageMetadata({ title: `${item.role} interview experience at ${company?.name ?? item.companySlug}`, description: item.summary, path: `/interview/${item.slug}` });
 }
 
-export default function InterviewExperiencePage({ params }: { params: { slug: string } }) {
-    const item = interviewExperiences.find((experience) => experience.slug === params.slug);
+export default async function InterviewExperiencePage({ params }: { params: Promise<{ slug: string }> }) {
+    const { slug } = await params;
+    const item = interviewExperiences.find((experience) => experience.slug === slug);
     if (!item) notFound();
 
     const company = getCompany(item.companySlug);
 
     return (
-        <ArticlePage crumbs={[{ label: "Home", href: "/" }, { label: "Interview", href: "/interview" }, { label: item.role }]} eyebrow="Interview Experience" title={`${item.role} at ${company?.name ?? item.companySlug}`} summary={item.summary} meta={<ViewTracker type="interview_view" title={item.role} url={`https://jobs4u.in/interview/${item.slug}`} company={company?.name} />}>
+        <ArticlePage crumbs={[{ label: "Home", href: "/" }, { label: "Interview", href: "/interview" }, { label: item.role }]} eyebrow="Interview Experience" title={`${item.role} at ${company?.name ?? item.companySlug}`} summary={item.summary} meta={<ViewTracker type="interview_view" title={item.role} url={`https://jobs4uu.in/interview/${item.slug}`} company={company?.name} />}>
             <AdSlotTop />
             <ArticleSection title="Interview notes">
                 <p><strong>Stage:</strong> {item.stage}</p>

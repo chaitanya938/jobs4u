@@ -7,8 +7,9 @@ import { ViewTracker } from "@/components/view-tracker";
 import { createPageMetadata } from "@/lib/seo";
 import { jobs, resumeResources } from "@/lib/site-data";
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-    const item = resumeResources.find((resource) => resource.slug === params.slug);
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+    const { slug } = await params;
+    const item = resumeResources.find((resource) => resource.slug === slug);
 
     if (!item) {
         return createPageMetadata({ title: "Resume Resource Not Found", description: "The requested resume resource is not available.", path: "/resume" });
@@ -17,12 +18,13 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
     return createPageMetadata({ title: item.title, description: item.summary, path: `/resume/${item.slug}` });
 }
 
-export default function ResumeDetailPage({ params }: { params: { slug: string } }) {
-    const item = resumeResources.find((resource) => resource.slug === params.slug);
+export default async function ResumeDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+    const { slug } = await params;
+    const item = resumeResources.find((resource) => resource.slug === slug);
     if (!item) notFound();
 
     return (
-        <ArticlePage crumbs={[{ label: "Home", href: "/" }, { label: "Resume", href: "/resume" }, { label: item.title }]} eyebrow="Resume Resource" title={item.title} summary={item.summary} meta={<ViewTracker type="resume_view" title={item.title} url={`https://jobs4u.in/resume/${item.slug}`} />}>
+        <ArticlePage crumbs={[{ label: "Home", href: "/" }, { label: "Resume", href: "/resume" }, { label: item.title }]} eyebrow="Resume Resource" title={item.title} summary={item.summary} meta={<ViewTracker type="resume_view" title={item.title} url={`https://jobs4uu.in/resume/${item.slug}`} />}>
             <AdSlotTop />
             <ArticleSection title="What this resource covers">
                 <PillCloud items={item.tags} />

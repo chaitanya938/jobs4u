@@ -26,7 +26,7 @@ export function SiteHeader() {
         <header className="site-header">
             <ShellContainer>
                 <div className="site-header-inner">
-                    <Link href="/fresher-jobs" className="jobs4u-focus site-brand">
+                    <Link href="/" className="jobs4u-focus site-brand">
                         <span className="site-brand-mark">J4</span>
                         <span className="site-brand-copy">
                             <span className="site-brand-name">Jobs4<span>U</span></span>
@@ -106,7 +106,7 @@ export function SiteFooter() {
                     <div className="space-y-8">
                         {/* Brand */}
                         <div>
-                            <Link href="/fresher-jobs" className="jobs4u-heading text-2xl font-bold text-white">Jobs4U</Link>
+                            <Link href="/" className="jobs4u-heading text-2xl font-bold text-white">Jobs4U</Link>
                             <p className="mt-4 text-sm leading-6 text-gray-300">
                                 Jobs4U provides the latest genuine job opportunities, referrals, resume resources, interview experiences, and career preparation guides for students, freshers and professionals.
                             </p>
@@ -155,6 +155,9 @@ export function SiteFooter() {
                                 <li><Link href="/referrals" className="hover:text-white transition-colors">Referrals</Link></li>
                                 <li><Link href="/resume" className="hover:text-white transition-colors">Resume Preparation Guide</Link></li>
                                 <li><Link href="/interview" className="hover:text-white transition-colors">Interview & Questions</Link></li>
+                                <li><Link href="/preparation" className="hover:text-white transition-colors">Career Preparation Guides</Link></li>
+                                <li><Link href="/java-jobs" className="hover:text-white transition-colors">Java Jobs</Link></li>
+                                <li><Link href="/hiring-process" className="hover:text-white transition-colors">Hiring Processes</Link></li>
                             </ul>
                         </div>
 
@@ -206,7 +209,7 @@ export function HeroSection() {
                 <div className="border border-black bg-white p-5 sm:p-6">
                     <p className="text-xs font-semibold uppercase tracking-[0.35em] text-black">Popular categories</p>
                     <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                        {[["Fresher Jobs", "/fresher-jobs"], ["Remote Jobs", "/remote-jobs"], ["Experienced Jobs", "/experienced-jobs"], ["Resume Resources", "/resume"], ["Interview Questions", "/interview"], ["Hiring Processes", "/hiring-process"]].map(([label, href]) => (
+                        {[["Fresher Jobs", "/fresher-jobs"], ["Remote Jobs", "/remote-jobs"], ["Experienced Jobs", "/experienced-jobs"], ["Java Jobs", "/java-jobs"], ["Resume Resources", "/resume"], ["Interview Questions", "/interview"], ["Career Guides", "/preparation"], ["Hiring Processes", "/hiring-process"]].map(([label, href]) => (
                             <Link key={href} href={href} className="jobs4u-focus rounded-2xl border border-slate-200 bg-white px-4 py-4 text-sm font-medium text-slate-700 transition hover:text-white hover:border-transparent" onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = "linear-gradient(135deg, #f97316 0%, #ec4899 100%)"} onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = ""}>
                                 {label}
                             </Link>

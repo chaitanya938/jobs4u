@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AdSlotBeforeRelated, AdSlotBottom, AdSlotInContent, AdSlotTop } from "@/components/ad-slot";
+import { AdSlotBeforeRelated, AdSlotBottom, AdSlotInContent, AdSlotSidebar, AdSlotTop } from "@/components/ad-slot";
 import { ApplyButton } from "@/components/apply-button";
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { ContentCard, JobCard, SectionHeading } from "@/components/cards";
-import { ShareButtons } from "@/components/share-buttons";
+import { JobCard, SectionHeading } from "@/components/cards";
 import { ShellContainer } from "@/components/site-shell";
 import { ViewTracker } from "@/components/view-tracker";
+import { isAdPlacementConfigured } from "@/lib/adsense-config";
 import { createPageMetadata } from "@/lib/seo";
-import { formatDate, getCompany, programmingQuestions, resumeResources } from "@/lib/site-data";
+import { formatDate, getCompany, hiringProcesses, preparationGuides, type Job } from "@/lib/site-data";
 import { fetchJobBySlug, fetchActiveJobs } from "@/lib/jobs-store";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -42,10 +42,19 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
     const company = getCompany(job.companySlug);
     const status = job.status;
     const latestJobs = await fetchActiveJobs();
-    const latestQuestions = programmingQuestions.slice(0, 3);
-    const latestResumeResources = resumeResources.slice(0, 3);
     const isExpired = status === "EXPIRED";
+    const candidateJobs = latestJobs.filter((item) => item.slug !== job.slug);
+    const matchingJobs = candidateJobs.filter((item) =>
+        item.categories.some((category) => job.categories.includes(category)),
+    );
+    const relatedJobs = (matchingJobs.length ? matchingJobs : candidateJobs).slice(0, 3);
+    const hasDesktopSidebarAd = !isExpired && isAdPlacementConfigured("sidebar", "desktop");
     const canonicalUrl = `https://jobs4uu.in/jobs/${job.slug}`;
+    const topSkills = job.skills.flatMap((skill) => skill.split(",")).map((skill) => skill.trim().replace(/[.]$/, "")).filter(Boolean).slice(0, 3);
+    const showFullDescription = !job.responsibilities.length && !job.requirements.length;
+    const companyName = company?.name ?? job.companyName ?? job.companySlug;
+    const prepGuides = getPreparationLinks(job);
+    const hiringGuide = hiringProcesses.find((process) => process.companySlug === job.companySlug);
 
     const schema = isExpired
         ? null
@@ -83,8 +92,6 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
 
                 <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Fresher Jobs", href: "/fresher-jobs" }, { label: job.title }]} />
 
-                <AdSlotTop />
-
                 <section className="py-6 border-b border-black">
                     <div className="flex flex-col sm:flex-row gap-6">
                         <div className="shrink-0 flex items-start justify-start self-start">
@@ -103,7 +110,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
                         <div className="min-w-0 flex-1">
                             <p className="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500">{company?.name ?? job.companySlug}</p>
                             <h1 className="jobs4u-heading mt-2 text-4xl font-bold text-black sm:text-5xl break-words">{job.title}</h1>
-                            <p className="mt-4 whitespace-pre-line text-base leading-8 text-black break-words">{job.description}</p>
+                            {showFullDescription ? <p className="mt-4 whitespace-pre-line text-base leading-8 text-black break-words">{job.description}</p> : null}
                         </div>
                     </div>
 
@@ -117,6 +124,8 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
                     </div>
                 </section>
 
+                {!isExpired ? <AdSlotTop /> : null}
+
                 {isExpired ? (
                     <section className="jobs4u-card rounded-[2rem] p-6 sm:p-8">
                         <p className="text-xs font-semibold uppercase tracking-[0.35em] text-rose-700">Expired Job</p>
@@ -127,18 +136,36 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
                     </section>
                 ) : null}
 
-                <AdSlotInContent />
-
                 {!isExpired ? (
-                    <section className="grid gap-8 lg:grid-cols-[1.35fr,0.65fr]">
+                    <section className={hasDesktopSidebarAd ? "grid gap-8 lg:grid-cols-[1.35fr,0.65fr]" : "space-y-6"}>
                         <div className="space-y-6 min-w-0">
                             <ContentBlock title="Responsibilities" items={job.responsibilities} />
-                            <AdSlotInContent />
                             <ContentBlock title="Requirements" items={job.requirements} />
                             <AdSlotInContent />
                             <ContentBlock title="Skills" items={job.skills.flatMap((skill) => skill.split(",").map((item) => item.trim()).filter(Boolean))} pills />
                             <AdSlotInContent />
                             <ContentBlock title="Eligibility" items={job.eligibility} />
+                            <section className="py-6 border-b border-black">
+                                <h2 className="text-2xl font-bold text-black mb-4">Jobs4U Tips for This Role</h2>
+                                <div className="space-y-3 text-base leading-8 text-black">
+                                    <p>{getFitNote(job, companyName)}</p>
+                                    <p>
+                                        Tailor your resume before applying: mention the skills from this listing that you have actually used
+                                        {topSkills.length ? ` (for example ${topSkills.join(", ")})` : ""} inside your project or internship points, not only in the skills list.
+                                    </p>
+                                    <p>
+                                        Apply only through the official link below. {companyName} or any genuine employer will not ask you to pay for applications, interviews or training.
+                                    </p>
+                                </div>
+                                <ul className="mt-4 list-disc space-y-2 pl-6 text-base">
+                                    {hiringGuide ? (
+                                        <li><Link href={`/hiring-process/${hiringGuide.slug}`} className="font-semibold underline">{hiringGuide.title}</Link></li>
+                                    ) : null}
+                                    {prepGuides.map((guide) => (
+                                        <li key={guide.slug}><Link href={`/preparation/${guide.slug}`} className="font-semibold underline">{guide.title}</Link></li>
+                                    ))}
+                                </ul>
+                            </section>
                             <section className="py-6 border-b border-black">
                                 <h2 className="text-2xl font-bold text-black mb-4">How to Apply</h2>
                                 <div className="mt-6 flex flex-col gap-6">
@@ -163,26 +190,32 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
                             </section>
                         </div>
 
-                        <aside className="space-y-6 lg:sticky lg:top-28 lg:self-start min-w-0">
-                            <AdSlotInContent />
-                        </aside>
+                        {hasDesktopSidebarAd ? (
+                            <aside className="space-y-6 lg:sticky lg:top-28 lg:self-start min-w-0">
+                                <AdSlotSidebar />
+                            </aside>
+                        ) : null}
                     </section>
-                ) : (
-                    <section className="space-y-6 min-w-0">
-                        <SectionHeading eyebrow="Continue browsing" title="Latest Jobs and related content" />
+                ) : null}
+
+                {!isExpired && relatedJobs.length ? <AdSlotBeforeRelated /> : null}
+
+                <section className="space-y-6 min-w-0">
+                    <SectionHeading
+                        eyebrow="Continue browsing"
+                        title={isExpired ? "Latest active jobs" : "Related job opportunities"}
+                        description={isExpired ? "This posting has expired. Explore current opportunities instead." : "Explore more roles in the same category."}
+                    />
+                    {relatedJobs.length ? (
                         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-                            {latestJobs.filter((item) => item.slug !== job.slug).slice(0, 3).map((item) => (
-                                <JobCard key={item.slug} job={item} />
-                            ))}
+                            {relatedJobs.map((item) => <JobCard key={item.slug} job={item} />)}
                         </div>
-                    </section>
-                )}
+                    ) : (
+                        <EmptyFallback />
+                    )}
+                </section>
 
-                <AdSlotBeforeRelated />
-
-                <AdSlotInContent />
-
-                <AdSlotBottom />
+                {!isExpired ? <AdSlotBottom /> : null}
             </ShellContainer>
         </div>
     );
@@ -228,4 +261,32 @@ function EmptyFallback() {
             No related jobs are available right now.
         </div>
     );
+}
+
+function getFitNote(job: Job, companyName: string) {
+    const remote = /remote|work from home|wfh/i.test(`${job.workMode} ${job.location}`);
+    const fresher = job.categories.includes("Fresher") || /fresher|0\s*-\s*1|^0/i.test(job.experience);
+    const parts = [
+        fresher
+            ? `This ${job.title} role at ${companyName} is open to freshers or candidates with little experience (${job.experience}), so your projects, internships and fundamentals will matter more than work history.`
+            : `This ${job.title} role at ${companyName} asks for ${job.experience} of experience, so expect interview questions about real work you have delivered.`,
+        remote
+            ? "As the role is remote or flexible, show that you can work independently and communicate clearly in writing."
+            : `The role is based in ${job.location}${job.workMode ? ` (${job.workMode})` : ""}, so confirm you can relocate or commute before applying.`,
+    ];
+    return parts.join(" ");
+}
+
+function getPreparationLinks(job: Job) {
+    const text = [job.title, ...job.skills, ...job.requirements].join(" ").toLowerCase();
+    const picks: string[] = [];
+    if (/\bjava\b|spring/.test(text)) picks.push("java-interview-questions");
+    if (/\bsql\b|database|mysql|postgres|data analyst|power bi|excel/.test(text)) picks.push("sql-interview-questions");
+    if (/developer|engineer|programm|coding|software|sde|python|javascript|react|node/.test(text)) picks.push("coding-preparation");
+    picks.push("fresher-resume-guide", "hr-interview-questions");
+    return picks
+        .filter((slug, index) => picks.indexOf(slug) === index)
+        .slice(0, 3)
+        .map((slug) => preparationGuides.find((guide) => guide.slug === slug))
+        .filter((guide): guide is (typeof preparationGuides)[number] => Boolean(guide));
 }

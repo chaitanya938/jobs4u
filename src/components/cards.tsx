@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, ArrowUpRight, BriefcaseBusiness, Clock3, MapPin } from "lucide-react";
-import { formatDate, getCompany, type Company, type Job, type ProgrammingQuestion } from "@/lib/site-data";
+import { formatDate, getCompany, hiringProcesses, type Company, type Job, type ProgrammingQuestion } from "@/lib/site-data";
 
 export function SectionHeading({ eyebrow, title, description, action, level = 2 }: { eyebrow?: string; title: React.ReactNode; description?: string; action?: React.ReactNode; level?: 1 | 2 }) {
     const HeadingTag = level === 1 ? "h1" : "h2";
@@ -31,8 +31,9 @@ export function StatCard({ label, value, note }: { label: string; value: string;
 }
 
 export function CompanyCard({ company }: { company: Company }) {
-    return (
-        <Link href={`/hiring-process/${company.slug}`} className="content-card jobs4u-focus group flex h-full flex-col p-5 transition hover:-translate-y-1 hover:shadow-md">
+    const hasHiringGuide = hiringProcesses.some((process) => process.companySlug === company.slug);
+    const content = (
+        <>
             <div className="flex items-center gap-4 lg:gap-5">
                 <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-violet-700">{company.logo}</div>
                 <div className="flex-1 min-w-0">
@@ -42,9 +43,19 @@ export function CompanyCard({ company }: { company: Company }) {
             </div>
             <p className="mt-4 text-sm leading-7 text-slate-600 break-words line-clamp-3">{company.description}</p>
             <div className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-violet-700">
-                Explore hiring process <ArrowUpRight className="h-4 w-4" />
+                {hasHiringGuide ? "Explore hiring process" : "Visit official careers site"} <ArrowUpRight className="h-4 w-4" />
             </div>
+        </>
+    );
+
+    return hasHiringGuide ? (
+        <Link href={`/hiring-process/${company.slug}`} className="content-card jobs4u-focus group flex h-full flex-col p-5 transition hover:-translate-y-1 hover:shadow-md">
+            {content}
         </Link>
+    ) : (
+        <a href={company.website} target="_blank" rel="noopener noreferrer" className="content-card jobs4u-focus group flex h-full flex-col p-5 transition hover:-translate-y-1 hover:shadow-md">
+            {content}
+        </a>
     );
 }
 

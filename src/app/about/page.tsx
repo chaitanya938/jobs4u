@@ -24,9 +24,9 @@ export default function AboutPage() {
                                 their career paths with confidence and clarity.
                             </p>
                             <p>
-                                We publish genuine job listings, referral notes, detailed interview experiences, essential programming questions,
-                                and comprehensive career guides. By offering these resources, we aim to equip candidates with the knowledge and
-                                tools necessary to succeed in today's competitive job market.
+                                We publish fresher, remote and experienced job listings with direct links to official application pages, along with
+                                free guides on resume writing, aptitude tests, coding and HR interviews, and company hiring processes. By offering these resources, we aim to equip candidates with the knowledge and
+                                tools necessary to succeed in today&apos;s competitive job market.
                             </p>
                             <p>
                                 As a platform, our priority is transparency and authenticity. We direct users straight to official or external

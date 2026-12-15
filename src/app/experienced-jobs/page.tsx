@@ -1,5 +1,6 @@
-import { AdSlotBottom, AdSlotTop } from "@/components/ad-slot";
-import { EmptyState, JobCard, SectionHeading } from "@/components/cards";
+import { AdSlotBottom } from "@/components/ad-slot";
+import { SectionHeading } from "@/components/cards";
+import { JobListing } from "@/components/job-listing";
 import { ShellContainer } from "@/components/site-shell";
 import { createPageMetadata } from "@/lib/seo";
 import { fetchActiveJobs } from "@/lib/jobs-store";
@@ -22,22 +23,17 @@ export default async function ExperiencedJobsPage() {
                     <p className="max-w-3xl text-base leading-8 text-slate-600">Search by experience band, company, location and skills once the live database is connected.</p>
                 </section>
 
-                <AdSlotTop />
-
                 <section className="space-y-6">
                     <SectionHeading eyebrow="Experienced Opportunities" title="Latest roles" description="Use this page for 1-2, 2-3, 3-5 and 5+ year opportunities." />
-                    {jobs.length ? (
-                        <div className="grid gap-3 grid-cols-1">
-                            {jobs.map((job) => <JobCard key={job.slug} job={job} />)}
-                        </div>
-                    ) : (
-                        <EmptyState title="No experienced jobs found" description="Publish verified roles from the admin dashboard to populate this page." />
-                    )}
+                    <JobListing
+                        jobs={jobs}
+                        emptyTitle="No experienced jobs found"
+                        emptyDescription="Publish verified roles from the admin dashboard to populate this page."
+                    />
                 </section>
 
-                <AdSlotBottom />
+                {jobs.length ? <AdSlotBottom /> : null}
             </ShellContainer>
         </div>
     );
 }
-

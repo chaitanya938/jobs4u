@@ -28,9 +28,43 @@ export default function DisclaimerPage() {
                                 Jobs4U does not guarantee hiring outcomes, interview results, or application approvals.
                             </p>
                             <p>
-                                Always verify eligibility, deadlines, and source details directly on the official employer's website.
+                                Always verify eligibility, deadlines, and source details directly on the official employer&apos;s website.
                             </p>
                         </div>
+
+                        <section className="space-y-3">
+                            <h2 className="text-2xl font-bold text-slate-900">Not affiliated with employers</h2>
+                            <p>
+                                Jobs4U is an independent career information website. Unless clearly stated, we are not a recruiter or placement agency and are not affiliated with,
+                                endorsed by, or acting on behalf of the companies whose openings we list. Company names and logos belong to their respective owners and are used only
+                                to identify the employer.
+                            </p>
+                        </section>
+
+                        <section className="space-y-3">
+                            <h2 className="text-2xl font-bold text-slate-900">Accuracy of information</h2>
+                            <p>
+                                We prepare job summaries and guides from official career pages and other public sources, and we try to keep them accurate and up to date. Hiring
+                                processes, eligibility rules, salaries and deadlines can change at any time, so the employer&apos;s official notice always takes priority over
+                                anything written on Jobs4U.
+                            </p>
+                        </section>
+
+                        <section className="space-y-3">
+                            <h2 className="text-2xl font-bold text-slate-900">No fees, ever</h2>
+                            <p>
+                                Jobs4U never charges job seekers for listings, and we never ask for payment on behalf of any employer. If anyone asks you for money in the name of a
+                                job listed here, do not pay and report it to us and at cybercrime.gov.in.
+                            </p>
+                        </section>
+
+                        <section className="space-y-3">
+                            <h2 className="text-2xl font-bold text-slate-900">Advertising</h2>
+                            <p>
+                                This website displays advertisements served by Google AdSense. Ads are clearly separated from our content, and showing an ad does not mean we endorse
+                                the advertiser. See our privacy policy for details about advertising cookies.
+                            </p>
+                        </section>
                     </div>
                 </div>
             </div>

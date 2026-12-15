@@ -8,8 +8,9 @@ import { ViewTracker } from "@/components/view-tracker";
 import { createPageMetadata } from "@/lib/seo";
 import { getCompany, interviewExperiences, referralOpportunities, resumeResources } from "@/lib/site-data";
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-    const item = referralOpportunities.find((referral) => referral.slug === params.slug);
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+    const { slug } = await params;
+    const item = referralOpportunities.find((referral) => referral.slug === slug);
 
     if (!item) {
         return createPageMetadata({ title: "Referral Not Found", description: "The requested referral is not available.", path: "/referrals" });
@@ -20,12 +21,13 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
     return createPageMetadata({ title: `${item.role} referral at ${company?.name ?? item.companySlug}`, description: item.referralInfo, path: `/referrals/${item.slug}` });
 }
 
-export default function ReferralDetailPage({ params }: { params: { slug: string } }) {
-    const item = referralOpportunities.find((referral) => referral.slug === params.slug);
+export default async function ReferralDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+    const { slug } = await params;
+    const item = referralOpportunities.find((referral) => referral.slug === slug);
     if (!item) notFound();
 
     const company = getCompany(item.companySlug);
-    const canonicalUrl = `https://jobs4u.in/referrals/${item.slug}`;
+    const canonicalUrl = `https://jobs4uu.in/referrals/${item.slug}`;
 
     return (
         <ArticlePage crumbs={[{ label: "Home", href: "/" }, { label: "Referrals", href: "/referrals" }, { label: item.role }]} eyebrow="Referral" title={`${item.role} at ${company?.name ?? item.companySlug}`} summary={item.referralInfo} meta={<ViewTracker type="referral_view" title={item.role} url={canonicalUrl} company={company?.name} />}>

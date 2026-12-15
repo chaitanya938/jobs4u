@@ -1,4 +1,4 @@
-import { AdSlotBetweenJobs, AdSlotBottom, AdSlotInContent, AdSlotTop } from "@/components/ad-slot";
+import { AdSlotBetweenJobs, AdSlotBottom, AdSlotInContent } from "@/components/ad-slot";
 import { CompanyCard, ContentCard, EmptyState, JobCard, QuestionCard, SectionHeading } from "@/components/cards";
 import { ShellContainer } from "@/components/site-shell";
 import { companies, formatDate, getLatestItems, interviewExperiences, preparationGuides, programmingQuestions, referralOpportunities, resumeResources } from "@/lib/site-data";
@@ -15,8 +15,6 @@ export default async function Home() {
   return (
     <div className="pb-16 pt-2 sm:pt-3">
       <ShellContainer className="home-shell space-y-4 lg:space-y-8">
-        <AdSlotTop />
-
         <section className="space-y-4">
           <SectionHeading
             level={1}
@@ -110,7 +108,7 @@ export default async function Home() {
             <SectionHeading eyebrow="Preparation Guides" title="Focused preparation plans" description="Build a strong routine for aptitude, coding and interviews." />
             <div className="grid gap-5 md:grid-cols-2">
               {preparationGuides.map((item) => (
-                <ContentCard key={item.slug} href={`/preparation#${item.slug}`} title={item.title} summary={item.summary} />
+                <ContentCard key={item.slug} href={`/preparation/${item.slug}`} title={item.title} summary={item.summary} />
               ))}
             </div>
           </div>
@@ -130,4 +128,3 @@ export default async function Home() {
     </div>
   );
 }
-

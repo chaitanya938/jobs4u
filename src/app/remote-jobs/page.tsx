@@ -1,5 +1,6 @@
-import { AdSlotBottom, AdSlotTop } from "@/components/ad-slot";
-import { EmptyState, JobCard, SectionHeading } from "@/components/cards";
+import { AdSlotBottom } from "@/components/ad-slot";
+import { SectionHeading } from "@/components/cards";
+import { JobListing } from "@/components/job-listing";
 import { ShellContainer } from "@/components/site-shell";
 import { createPageMetadata } from "@/lib/seo";
 import { fetchActiveJobs } from "@/lib/jobs-store";
@@ -22,22 +23,17 @@ export default async function RemoteJobsPage() {
                     <p className="max-w-3xl text-base leading-8 text-slate-600">Filter by fresher, experienced, internship or technology when data is connected to the admin panel.</p>
                 </section>
 
-                <AdSlotTop />
-
                 <section className="space-y-6">
                     <SectionHeading eyebrow="Remote Opportunities" title="Latest remote jobs" description="Only active remote jobs are shown here." />
-                    {jobs.length ? (
-                        <div className="grid gap-3 grid-cols-1">
-                            {jobs.map((job) => <JobCard key={job.slug} job={job} />)}
-                        </div>
-                    ) : (
-                        <EmptyState title="No remote jobs found" description="Publish verified remote opportunities to surface them here." />
-                    )}
+                    <JobListing
+                        jobs={jobs}
+                        emptyTitle="No remote jobs found"
+                        emptyDescription="Publish verified remote opportunities to surface them here."
+                    />
                 </section>
 
-                <AdSlotBottom />
+                {jobs.length ? <AdSlotBottom /> : null}
             </ShellContainer>
         </div>
     );
 }
-

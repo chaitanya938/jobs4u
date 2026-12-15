@@ -90,6 +90,8 @@ export type Guide = {
     category: string;
     summary: string;
     body: string[];
+    sections: { title: string; body: string[] }[];
+    updatedAt: string;
     tags: string[];
 };
 
@@ -101,12 +103,6 @@ export type HiringProcess = {
     overview: string;
     sections: { title: string; body: string[] }[];
     faq: { question: string; answer: string }[];
-};
-
-const daysAgo = (days: number) => {
-    const date = new Date();
-    date.setDate(date.getDate() - days);
-    return date.toISOString();
 };
 
 export const navLinks = [
@@ -142,7 +138,7 @@ export const footerSections = [
             { href: "/experienced-jobs", label: "Experienced Jobs" },
             { href: "/referrals", label: "Referrals" },
             { href: "/interview", label: "Interview & Questions" },
-            { href: "/preparation", label: "Preparation" },
+            { href: "/preparation", label: "Career Guides" },
             { href: "/hiring-process", label: "Hiring Process" },
         ],
     },
@@ -217,41 +213,26 @@ export const companies: Company[] = [
     { slug: "tcs", name: "TCS", logo: "TC", website: "https://www.tcs.com", sector: "IT Services", description: "Enterprise technology, engineering and cloud transformation." },
     { slug: "accenture", name: "Accenture", logo: "AC", website: "https://www.accenture.com", sector: "Consulting", description: "Consulting, strategy, technology and operations services." },
     { slug: "amazon", name: "Amazon", logo: "AM", website: "https://www.amazon.jobs", sector: "Product & Cloud", description: "Large-scale product engineering, cloud, retail and logistics systems." },
+    { slug: "wipro", name: "Wipro", logo: "WI", website: "https://careers.wipro.com", sector: "IT Services", description: "IT services, consulting and business process services." },
+    { slug: "cognizant", name: "Cognizant", logo: "CO", website: "https://careers.cognizant.com", sector: "IT Services", description: "Digital engineering, technology and consulting services." },
+    { slug: "capgemini", name: "Capgemini", logo: "CA", website: "https://www.capgemini.com/in-en/careers/", sector: "Consulting", description: "Consulting, technology and engineering services." },
     { slug: "google", name: "Google", logo: "GO", website: "https://careers.google.com", sector: "Product & AI", description: "Search, cloud, AI and developer platforms with a strong engineering focus." },
 ];
 
 export const jobs: Job[] = [];
 
-export const referralOpportunities: Referral[] = [
-    { slug: "amazon-referral-software-engineer-bengaluru", companySlug: "amazon", role: "Software Engineer", location: "Bengaluru", experience: "1-4 years", eligibility: "Strong coding and system fundamentals", skills: ["Java", "AWS", "System Design"], referralInfo: "Share a concise resume and role summary with a clear application link.", applicationUrl: "https://www.amazon.jobs", postedAt: daysAgo(0), status: "ACTIVE" },
-    { slug: "infosys-referral-java-developer-chennai", companySlug: "infosys", role: "Java Developer", location: "Chennai", experience: "0-2 years", eligibility: "Freshers with Java and SQL basics", skills: ["Java", "Spring", "SQL"], referralInfo: "Focus on concise experience bullets and project links.", applicationUrl: "https://www.infosys.com/careers", postedAt: daysAgo(1), status: "ACTIVE" },
-];
+export const referralOpportunities: Referral[] = [];
 
-export const interviewExperiences: InterviewExperience[] = [
-    { slug: "tcs-fresher-interview-experience-java", companySlug: "tcs", role: "Java Fresher", stage: "Interview Experience", summary: "A straightforward fresher experience covering coding basics, projects and HR discussion.", body: ["The first round focused on Java syntax, OOP concepts and simple SQL questions.", "The technical interviewer asked one coding problem and a project walkthrough.", "The HR round centered on communication, relocation and learning attitude."], postedAt: daysAgo(2), updatedAt: daysAgo(1), tags: ["tcs", "java", "fresher"] },
-    { slug: "accenture-data-analyst-interview-experience", companySlug: "accenture", role: "Data Analyst", stage: "Interview Experience", summary: "An interview flow that mixed analytics basics, SQL and communication around dashboards.", body: ["Candidates were asked about SQL joins, reporting structure and data interpretation.", "A short case discussion explored how to explain insights to a business stakeholder.", "The final round reviewed teamwork and presentation skills."], postedAt: daysAgo(1), updatedAt: daysAgo(0), tags: ["accenture", "sql", "analytics"] },
-];
+export const interviewExperiences: InterviewExperience[] = [];
 
 export const programmingQuestions: ProgrammingQuestion[] = [
-    { slug: "reverse-a-linked-list", title: "Reverse a Linked List", category: "DSA", difficulty: "Easy", question: "Reverse a singly linked list and return the new head.", explanation: "Iteratively move through the list while flipping each pointer.", answer: "Use three pointers: previous, current and next.", example: "1 -> 2 -> 3 becomes 3 -> 2 -> 1", code: `function reverseList(head) {\n  let prev = null;\n  let current = head;\n  while (current) {\n    const next = current.next;\n    current.next = prev;\n    prev = current;\n    current = next;\n  }\n  return prev;\n}`, complexity: "Time: O(n), Space: O(1)", tags: ["linked-list", "dsa", "interview"] },
-    { slug: "sql-inner-join-explained", title: "What is an INNER JOIN?", category: "SQL", difficulty: "Easy", question: "Explain how INNER JOIN works in SQL.", explanation: "It returns only rows with matching values in both joined tables.", answer: "Use it when you want intersecting records from two tables.", example: "SELECT * FROM employees e INNER JOIN departments d ON e.department_id = d.id;", code: "", complexity: "Depends on table size and indexes", tags: ["sql", "joins", "database"] },
+    { slug: "reverse-a-linked-list", title: "Reverse a Linked List", category: "DSA", difficulty: "Easy", question: "Reverse a singly linked list and return the new head.", explanation: "In a singly linked list every node points to the next node, and the last node points to null. To reverse the list we walk through it once and make every node point to the node before it instead. The difficulty is that as soon as we change current.next, we lose the link to the rest of the list, so we must save the next node first. We keep three references: prev (the already reversed part, initially null), current (the node we are processing) and next (the rest of the list). In each step we save next, point current back to prev, then move prev and current one step forward. When current becomes null, prev points to the old last node, which is the new head. Interviewers often ask for the recursive version as a follow-up: reverse the rest of the list from head.next, then set head.next.next = head and head.next = null. The recursive version is shorter but uses O(n) stack space, which can overflow for very long lists. Common mistakes are forgetting to return prev instead of head, and not handling an empty list or a list with one node, both of which the iterative code handles naturally.", answer: "Use three pointers: previous, current and next. Save next, reverse the link, then move both pointers forward until current is null; return previous.", example: "1 -> 2 -> 3 becomes 3 -> 2 -> 1", code: `function reverseList(head) {\n  let prev = null;\n  let current = head;\n  while (current) {\n    const next = current.next;\n    current.next = prev;\n    prev = current;\n    current = next;\n  }\n  return prev;\n}`, complexity: "Time: O(n), Space: O(1)", tags: ["linked-list", "dsa", "interview"] },
+    { slug: "sql-inner-join-explained", title: "What is an INNER JOIN?", category: "SQL", difficulty: "Easy", question: "Explain how INNER JOIN works in SQL.", explanation: "An INNER JOIN combines rows from two tables and returns only the rows where the join condition is true in both tables. Suppose an employees table has a department_id column and a departments table has id and name. Joining them ON e.department_id = d.id returns each employee together with their department name. Employees whose department_id is NULL or does not exist in departments are not returned, and departments with no employees are not returned either. This is the key difference from a LEFT JOIN, which keeps all rows from the left table and fills missing right-side values with NULL. In interviews you may be asked to find employees without a department; INNER JOIN cannot do that, but a LEFT JOIN with WHERE d.id IS NULL can. If the join column contains duplicate matches, INNER JOIN returns one row for every matching pair, so the result can have more rows than either table. For good performance, the columns used in the join condition should be indexed, especially on large tables. INNER JOIN and plain JOIN mean the same thing in standard SQL.", answer: "INNER JOIN returns only the rows that have matching values in both tables based on the join condition; unmatched rows from either table are excluded.", example: "SELECT * FROM employees e INNER JOIN departments d ON e.department_id = d.id;", code: "", complexity: "Depends on table size and indexes", tags: ["sql", "joins", "database"] },
 ];
 
-export const resumeResources: ContentItem[] = [
-    { slug: "resume-templates", title: "Resume Templates", summary: "A clean structure for creating ATS-friendly resumes.", body: ["Use a simple header, clear section order and concise bullet points.", "Keep the layout readable on mobile and avoid decorative clutter.", "Prioritize measurable outcomes over long paragraph descriptions."], updatedAt: daysAgo(0), tags: ["resume", "template", "ats"] },
-    { slug: "ats-resume", title: "ATS Resume", summary: "Write resumes that can be parsed by applicant tracking systems.", body: ["Mirror the job description language without stuffing keywords.", "Use standard headings and avoid columns that break parsing."], updatedAt: daysAgo(1), tags: ["resume", "ats"] },
-    { slug: "developer-resume", title: "Developer Resume", summary: "Highlight systems, projects, impact and stack depth.", body: ["Show the problem, your role and the outcome.", "List the technologies only when they were actually used."], updatedAt: daysAgo(2), tags: ["resume", "developer"] },
-];
+export const resumeResources: ContentItem[] = [];
 
-export const preparationGuides: Guide[] = [
-    { slug: "coding-preparation", title: "Coding Preparation", category: "Coding", summary: "Build coding fluency with a practical interview routine.", body: ["Practice a small set of patterns deeply instead of jumping across topics.", "Review your mistakes and keep a log of recurring weak areas.", "Pair problem solving with mock explanations."], tags: ["coding", "interview"] },
-    { slug: "placement-preparation", title: "Placement Preparation", category: "Placement", summary: "A simple weekly plan for students and freshers preparing for hiring cycles.", body: ["Combine coding, aptitude, communication and resume refinement.", "Track companies, deadlines and role requirements in one place."], tags: ["placement", "freshers"] },
-];
-
-export const hiringProcesses: HiringProcess[] = [
-    { slug: "infosys", companySlug: "infosys", title: "Infosys Hiring Process", lastUpdated: daysAgo(1), overview: "Typical fresher hiring flow with aptitude, coding and HR discussion.", sections: [{ title: "Eligibility", body: ["Graduation and academic criteria vary by role and campus cycle."] }, { title: "Assessment", body: ["Expect aptitude, communication and role-specific evaluation."] }, { title: "Technical Round", body: ["Be ready for projects, OOP, SQL and programming basics."] }, { title: "HR Round", body: ["Discuss relocation, shift flexibility and motivation clearly."] }], faq: [{ question: "Is the process fixed?", answer: "No. Hiring steps may change by role, location and batch." }, { question: "Should candidates verify before applying?", answer: "Yes. Always confirm details on the official careers page." }] },
-    { slug: "accenture", companySlug: "accenture", title: "Accenture Hiring Process", lastUpdated: daysAgo(0), overview: "A common flow covering aptitude, communication and role-fit questions.", sections: [{ title: "Application", body: ["Apply through official channels and track the role carefully."] }, { title: "Assessment", body: ["The test often checks reasoning, communication and role basics."] }, { title: "Interview", body: ["Expect SQL, project discussion and scenario-based questions."] }], faq: [{ question: "How often does it change?", answer: "Processes change often, so last updated dates matter." }] },
-];
+export { preparationGuides, hiringProcesses } from "./guides-content";
 
 export const legalPages = [
     { slug: "about", title: "About Jobs4U" },

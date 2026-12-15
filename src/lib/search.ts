@@ -44,7 +44,7 @@ export function searchAll(query: string) {
         interviewExperiences: interviewExperiences.filter((item) => [item.role, item.summary, item.body.join(" "), item.tags.join(" ")].some((value) => containsNeedle(value, term))),
         programmingQuestions: programmingQuestions.filter((item) => [item.title, item.category, item.question, item.explanation, item.answer, item.tags.join(" ")].some((value) => containsNeedle(value, term))),
         resumeResources: resumeResources.filter((item) => [item.title, item.summary, item.body.join(" "), item.tags.join(" ")].some((value) => containsNeedle(value, term))),
-        preparationGuides: preparationGuides.filter((item) => [item.title, item.summary, item.body.join(" "), item.tags.join(" ")].some((value) => containsNeedle(value, term))),
+        preparationGuides: preparationGuides.filter((item) => [item.title, item.summary, item.body.join(" "), item.sections.map((section) => section.body.join(" ")).join(" "), item.tags.join(" ")].some((value) => containsNeedle(value, term))),
         hiringProcesses: hiringProcesses.filter((item) => [item.title, item.overview, item.sections.map((section) => section.body.join(" ")).join(" ")].some((value) => containsNeedle(value, term))),
     };
 }

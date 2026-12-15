@@ -999,6 +999,43 @@ img {
   }
 }
 
+.ad-slot {
+  display: flex;
+  width: 100%;
+  min-height: 250px;
+  align-items: center;
+  justify-content: center;
+}
+
+.ad-slot__unit {
+  display: block;
+  width: 100%;
+  min-height: 250px;
+}
+
+.ad-slot--sidebar {
+  display: none;
+  min-height: 280px;
+}
+
+@media (min-width: 768px) {
+  .ad-slot[data-desktop-slot="false"] {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .ad-slot[data-mobile-slot="false"] {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ad-slot--sidebar {
+    display: flex;
+  }
+}
+
 @media (max-width: 420px) {
   .site-header-inner {
     gap: 0.4rem;
