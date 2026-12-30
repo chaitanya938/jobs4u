@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { fetchActiveJobs } from "@/lib/jobs-store";
+import { fetchPublishedJobs } from "@/lib/jobs-store";
 import { hiringProcesses, interviewExperiences, preparationGuides, programmingQuestions, referralOpportunities, resumeResources } from "@/lib/site-data";
 
 const siteUrl = "https://jobs4uu.in";
@@ -30,14 +30,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.7,
     }));
 
-    const jobs = await fetchActiveJobs();
+    const jobs = await fetchPublishedJobs();
 
     const dynamic = [
         ...jobs.map((item) => ({ path: `/jobs/${item.slug}`, lastModified: item.postedAt })),
         ...resumeResources.map((item) => ({ path: `/resume/${item.slug}`, lastModified: item.updatedAt })),
         ...referralOpportunities.map((item) => ({ path: `/referrals/${item.slug}`, lastModified: item.postedAt })),
         ...interviewExperiences.map((item) => ({ path: `/interview/${item.slug}`, lastModified: item.updatedAt })),
-        ...preparationGuides.map((item) => ({ path: `/preparation/${item.slug}`, lastModified: undefined })),
+        ...preparationGuides.map((item) => ({ path: `/preparation/${item.slug}`, lastModified: item.updatedAt })),
         ...hiringProcesses.map((item) => ({ path: `/hiring-process/${item.slug}`, lastModified: item.lastUpdated })),
         ...programmingQuestions.map((item) => ({ path: `/questions/${item.slug}`, lastModified: undefined })),
     ].map(({ path, lastModified }) => ({

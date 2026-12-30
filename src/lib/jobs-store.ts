@@ -189,46 +189,55 @@ function mapJobRow(row: JobRow): Job {
     };
 }
 
-// Jobs are removed from the database this many days after they were added.
+// A job is listed on the site for this many days after it was added. After that it is
+// "expired": it leaves the job lists but its page stays online with an "expired" notice.
 export const JOB_LIFETIME_DAYS = Number(process.env.JOB_LIFETIME_DAYS) > 0 ? Number(process.env.JOB_LIFETIME_DAYS) : 7;
+// Expired job pages are deleted from the database this many days after the job was added.
+export const JOB_ARCHIVE_DAYS = Math.max(
+    JOB_LIFETIME_DAYS,
+    Number(process.env.JOB_ARCHIVE_DAYS) > 0 ? Number(process.env.JOB_ARCHIVE_DAYS) : 90,
+);
 // A job is shown on the site only while it has at least one of these categories.
 export const LISTING_CATEGORIES = ["Fresher", "Experienced", "Remote"];
-// The auto-delete rule started on this date: jobs added before it are treated as added on it,
-// so they are deleted on 22 Dec 2026 instead of immediately.
+// Jobs added before this date count as added on it.
 const RULE_START = new Date("2026-12-15T00:00:00+05:30");
 const PURGE_INTERVAL_MS = 30 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
 let lastPurgeAt = 0;
 
-function jobCutoff(now = Date.now()) {
-    return new Date(now - JOB_LIFETIME_DAYS * 24 * 60 * 60 * 1000);
+function addedAt(job: Job) {
+    const added = new Date(job.createdAt ?? job.postedAt);
+    return added < RULE_START ? RULE_START : added;
 }
 
-/** True when the job should be visible on the public site. */
+/** True when the job has a public page (current or expired). */
+export function isPublishedJob(job: Job) {
+    return job.status === "ACTIVE" && job.categories.some((category) => LISTING_CATEGORIES.includes(category));
+}
+
+/** True when the job is current: shown in the job lists and open for applications. */
 export function isLiveJob(job: Job) {
-    const added = new Date(job.createdAt ?? job.postedAt);
-    const created = added < RULE_START ? RULE_START : added;
-    return (
-        job.status === "ACTIVE" &&
-        job.categories.some((category) => LISTING_CATEGORIES.includes(category)) &&
-        !(created < jobCutoff())
-    );
+    return isPublishedJob(job) && addedAt(job).getTime() >= Date.now() - JOB_LIFETIME_DAYS * DAY_MS;
+}
+
+/** True when the job was added within the last `hours` hours. */
+export function isRecentJob(job: Job, hours = 24) {
+    return new Date(job.createdAt ?? job.postedAt).getTime() >= Date.now() - hours * 60 * 60 * 1000;
 }
 
 /**
- * Deletes jobs older than JOB_LIFETIME_DAYS, and jobs that were removed from every
+ * Deletes jobs older than JOB_ARCHIVE_DAYS, and jobs that were removed from every
  * listing category in the admin panel. Runs at most once every 30 minutes.
  */
-async function purgeExpiredJobs() {
+async function purgeOldJobs() {
     const now = Date.now();
     if (now - lastPurgeAt < PURGE_INTERVAL_MS) return;
     lastPurgeAt = now;
 
     const supabase = getSupabaseAdmin();
-    const cutoff = jobCutoff(now);
-    if (cutoff > RULE_START) {
-        const old = await supabase.from("jobs").delete().lt("created_at", cutoff.toISOString());
-        if (old.error) console.error("[jobs] purge of old jobs failed:", old.error.message);
-    }
+    const cutoff = new Date(now - JOB_ARCHIVE_DAYS * DAY_MS);
+    const old = await supabase.from("jobs").delete().lt("created_at", cutoff.toISOString());
+    if (old.error) console.error("[jobs] purge of old jobs failed:", old.error.message);
     const hidden = await supabase.from("jobs").delete().not("categories", "ov", `{${LISTING_CATEGORIES.join(",")}}`);
     if (hidden.error) console.error("[jobs] purge of hidden jobs failed:", hidden.error.message);
 }
@@ -236,7 +245,7 @@ async function purgeExpiredJobs() {
 export async function fetchJobs() {
     noStore();
     try {
-        await purgeExpiredJobs();
+        await purgeOldJobs();
     } catch (error) {
         console.error("[jobs] purge failed:", error);
     }
@@ -253,10 +262,18 @@ export async function fetchJobs() {
     return (data as JobRow[] | null ?? []).map(mapJobRow);
 }
 
+/** Current jobs, for the job lists. */
 export async function fetchActiveJobs() {
     const jobs = await fetchJobs();
 
     return jobs.filter(isLiveJob);
+}
+
+/** Every job that has a public page, current and expired (sitemap and admin). */
+export async function fetchPublishedJobs() {
+    const jobs = await fetchJobs();
+
+    return jobs.filter(isPublishedJob);
 }
 
 export async function fetchJobBySlug(slug: string) {

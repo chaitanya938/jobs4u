@@ -217,6 +217,10 @@ export const companies: Company[] = [
     { slug: "wipro", name: "Wipro", logo: "WI", website: "https://careers.wipro.com", sector: "IT Services", description: "IT services, consulting and business process services." },
     { slug: "cognizant", name: "Cognizant", logo: "CO", website: "https://careers.cognizant.com", sector: "IT Services", description: "Digital engineering, technology and consulting services." },
     { slug: "capgemini", name: "Capgemini", logo: "CA", website: "https://www.capgemini.com/in-en/careers/", sector: "Consulting", description: "Consulting, technology and engineering services." },
+    { slug: "hcltech", name: "HCLTech", logo: "HC", website: "https://www.hcltech.com/careers", sector: "IT Services", description: "IT services, engineering and digital transformation." },
+    { slug: "tech-mahindra", name: "Tech Mahindra", logo: "TM", website: "https://careers.techmahindra.com", sector: "IT Services", description: "Technology consulting, telecom and enterprise IT services." },
+    { slug: "deloitte", name: "Deloitte", logo: "DE", website: "https://www.deloitte.com", sector: "Consulting", description: "Audit, tax, consulting and risk advisory services." },
+    { slug: "ibm", name: "IBM", logo: "IB", website: "https://www.ibm.com/careers", sector: "Technology", description: "Hybrid cloud, AI, software and consulting services." },
     { slug: "google", name: "Google", logo: "GO", website: "https://careers.google.com", sector: "Product & AI", description: "Search, cloud, AI and developer platforms with a strong engineering focus." },
 ];
 

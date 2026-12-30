@@ -10,13 +10,13 @@ import { ViewTracker } from "@/components/view-tracker";
 import { isAdPlacementConfigured } from "@/lib/adsense-config";
 import { createPageMetadata } from "@/lib/seo";
 import { formatDate, getCompany, hiringProcesses, preparationGuides, type Job } from "@/lib/site-data";
-import { fetchJobBySlug, fetchActiveJobs, isLiveJob } from "@/lib/jobs-store";
+import { fetchJobBySlug, fetchActiveJobs, isLiveJob, isPublishedJob, JOB_LIFETIME_DAYS } from "@/lib/jobs-store";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
     const { slug } = await params;
     const job = await fetchJobBySlug(slug);
 
-    if (!job) {
+    if (!job || !isPublishedJob(job)) {
         return createPageMetadata({
             title: "Job Not Found",
             description: "The requested job is not available on Jobs4U.",
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     }
 
     return createPageMetadata({
-        title: `${job.title} at ${getCompany(job.companySlug)?.name ?? job.companySlug}`,
+        title: `${isLiveJob(job) ? "" : "(Expired) "}${job.title} at ${getCompany(job.companySlug)?.name ?? job.companyName ?? job.companySlug}`,
         description: job.description,
         path: `/jobs/${job.slug}`,
     });
@@ -35,14 +35,14 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
     const { slug } = await params;
     const job = await fetchJobBySlug(slug);
 
-    if (!job || !isLiveJob(job)) {
+    if (!job || !isPublishedJob(job)) {
         notFound();
     }
 
     const company = getCompany(job.companySlug);
     const status = job.status;
     const latestJobs = await fetchActiveJobs();
-    const isExpired = status === "EXPIRED";
+    const isExpired = status === "EXPIRED" || !isLiveJob(job);
     const candidateJobs = latestJobs.filter((item) => item.slug !== job.slug);
     const matchingJobs = candidateJobs.filter((item) =>
         item.categories.some((category) => job.categories.includes(category)),
@@ -129,21 +129,21 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
                 {isExpired ? (
                     <section className="jobs4u-card rounded-[2rem] p-6 sm:p-8">
                         <p className="text-xs font-semibold uppercase tracking-[0.35em] text-rose-700">Expired Job</p>
-                        <h2 className="jobs4u-heading mt-2 text-2xl font-semibold text-slate-950">This job opportunity has expired.</h2>
+                        <h2 className="jobs4u-heading mt-2 text-2xl font-semibold text-slate-950">This job listing has expired.</h2>
                         <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-600">
-                            The URL stays available so traffic from Instagram, Google and bookmarks does not break. Use the links below to continue browsing current content.
+                            We list each job for {JOB_LIFETIME_DAYS} days after we add it, because most companies close applications quickly. {companyName} may no longer be accepting applications for this role, so the apply link has been removed. The details below are kept for reference, so you can see what the company asked for and prepare for similar roles. See the <Link href="/fresher-jobs" className="font-semibold underline">latest fresher jobs</Link> for current openings.
                         </p>
                     </section>
                 ) : null}
 
-                {!isExpired ? (
+                {(
                     <section className={hasDesktopSidebarAd ? "grid gap-8 lg:grid-cols-[1.35fr,0.65fr]" : "space-y-6"}>
                         <div className="space-y-6 min-w-0">
                             <ContentBlock title="Responsibilities" items={job.responsibilities} />
                             <ContentBlock title="Requirements" items={job.requirements} />
-                            <AdSlotInContent />
+                            {!isExpired ? <AdSlotInContent /> : null}
                             <ContentBlock title="Skills" items={job.skills.flatMap((skill) => skill.split(",").map((item) => item.trim()).filter(Boolean))} pills />
-                            <AdSlotInContent />
+                            {!isExpired ? <AdSlotInContent /> : null}
                             <ContentBlock title="Eligibility" items={job.eligibility} />
                             <section className="py-6 border-b border-black">
                                 <h2 className="text-2xl font-bold text-black mb-4">Jobs4U Tips for This Role</h2>
@@ -154,7 +154,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
                                         {topSkills.length ? ` (for example ${topSkills.join(", ")})` : ""} inside your project or internship points, not only in the skills list.
                                     </p>
                                     <p>
-                                        Apply only through the official link below. {companyName} or any genuine employer will not ask you to pay for applications, interviews or training.
+                                        {isExpired ? "When a similar role opens, apply" : "Apply"} only through the official company link. {companyName} or any genuine employer will not ask you to pay for applications, interviews or training.
                                     </p>
                                 </div>
                                 <ul className="mt-4 list-disc space-y-2 pl-6 text-base">
@@ -166,7 +166,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
                                     ))}
                                 </ul>
                             </section>
-                            <section className="py-6 border-b border-black">
+                            {!isExpired ? <section className="py-6 border-b border-black">
                                 <h2 className="text-2xl font-bold text-black mb-4">How to Apply</h2>
                                 <div className="mt-6 flex flex-col gap-6">
                                     <div>
@@ -187,7 +187,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
                                         </div>
                                     </div>
                                 </div>
-                            </section>
+                            </section> : null}
                         </div>
 
                         {hasDesktopSidebarAd ? (
@@ -196,7 +196,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
                             </aside>
                         ) : null}
                     </section>
-                ) : null}
+                )}
 
                 {!isExpired && relatedJobs.length ? <AdSlotBeforeRelated /> : null}
 
@@ -231,6 +231,7 @@ function InfoChip({ label, value }: { label: string; value: string }) {
 }
 
 function ContentBlock({ title, items, pills = false }: { title: string; items: string[]; pills?: boolean }) {
+    if (!items.length) return null;
     return (
         <section className="py-6 border-b border-black min-w-0">
             <h2 className="text-2xl font-bold text-black mb-4">{title}</h2>
@@ -281,6 +282,7 @@ function getPreparationLinks(job: Job) {
     const text = [job.title, ...job.skills, ...job.requirements].join(" ").toLowerCase();
     const picks: string[] = [];
     if (/\bjava\b|spring/.test(text)) picks.push("java-interview-questions");
+    if (/\bpython\b|django|flask|pandas/.test(text)) picks.push("python-interview-questions");
     if (/\bsql\b|database|mysql|postgres|data analyst|power bi|excel/.test(text)) picks.push("sql-interview-questions");
     if (/developer|engineer|programm|coding|software|sde|python|javascript|react|node/.test(text)) picks.push("coding-preparation");
     picks.push("fresher-resume-guide", "hr-interview-questions");

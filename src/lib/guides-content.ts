@@ -1,8 +1,9 @@
 import type { Guide, HiringProcess } from "./site-data";
+import { moreGuides, moreHiringProcesses } from "./guides-more";
 
 const UPDATED = "2026-12-15T00:00:00.000Z";
 
-export const preparationGuides: Guide[] = [
+const baseGuides: Guide[] = [
     {
         slug: "fresher-resume-guide",
         title: "How to Write a Fresher Resume That Gets Shortlisted",
@@ -613,7 +614,7 @@ export const preparationGuides: Guide[] = [
     },
 ];
 
-export const hiringProcesses: HiringProcess[] = [
+const baseHiringProcesses: HiringProcess[] = [
     {
         slug: "tcs",
         companySlug: "tcs",
@@ -853,3 +854,6 @@ export const hiringProcesses: HiringProcess[] = [
         ],
     },
 ];
+
+export const preparationGuides: Guide[] = [...baseGuides, ...moreGuides];
+export const hiringProcesses: HiringProcess[] = [...baseHiringProcesses, ...moreHiringProcesses];
