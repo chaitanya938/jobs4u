@@ -3,7 +3,6 @@ import { IBM_Plex_Mono, IBM_Plex_Sans, Space_Grotesk } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { adsensePublisherId, shouldLoadAdsense } from "@/lib/adsense-config";
-import { GoogleAnalytics } from "@/components/google-analytics";
 import { SiteFooter, SiteHeader } from "@/components/site-shell";
 
 const bodyFont = IBM_Plex_Sans({
@@ -67,7 +66,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </>
         ) : null}
         <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-370G928EW8"
+          src="https://www.googletagmanager.com/gtag/js?id=G-S9QCZ27ZS2"
           strategy="afterInteractive"
         />
         <Script id="google-analytics" strategy="afterInteractive">
@@ -75,14 +74,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
-            gtag('config', 'G-370G928EW8', {
-              send_page_view: false,
-            });
+            gtag('config', 'G-S9QCZ27ZS2');
           `}
         </Script>
       </head>
       <body className="min-h-full bg-white text-black">
-        <GoogleAnalytics />
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-slate-950 focus:px-4 focus:py-2 focus:text-sm focus:text-white"
